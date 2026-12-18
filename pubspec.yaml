@@ -1,7 +1,7 @@
 name: billipod
 description: "BilliPod - Bill Management with Secure and Private Storage"
 publish_to: 'none'
-version: 1.2.0+9
+version: 1.2.1+10
 
 environment:
   sdk: ^3.11.3
@@ -32,6 +32,7 @@ dependencies:
   uuid: ^4.5.3
   window_manager: ^0.5.1
 
+  material_ui: any
 dev_dependencies:
   flutter_launcher_icons: ^0.14.3
   flutter_lints: ^6.0.0

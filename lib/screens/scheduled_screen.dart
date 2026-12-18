@@ -8,10 +8,9 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:gap/gap.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:solidui/solidui.dart';
 
@@ -187,7 +186,7 @@ class _ScheduledScreenState extends State<ScheduledScreen>
                             Icons.check_circle_outline,
                             size: 18,
                           ),
-                          onPressed: () => _markPaid(
+                          onPressed: () => markPaid(
                             context,
                             t.bill,
                             provider,
@@ -237,7 +236,7 @@ class _ScheduledScreenState extends State<ScheduledScreen>
                           '**Mark as Paid**\n\nConfirm the payment, record the date of the confirmation, and change this bill to be a Past bill.',
                       child: IconButton(
                         icon: const Icon(Icons.check_circle_outline, size: 18),
-                        onPressed: () => _markPaid(context, bill, provider),
+                        onPressed: () => markPaid(context, bill, provider),
                       ),
                     ),
                     MarkdownTooltip(
@@ -261,49 +260,6 @@ class _ScheduledScreenState extends State<ScheduledScreen>
           ),
       ],
     );
-  }
-
-  Future<void> _markPaid(
-    BuildContext context,
-    Bill bill,
-    AppProvider provider, {
-    String? sharedWebId,
-  }) async {
-    final paid = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Mark as paid?'),
-        content: Text('Confirm payment of "${bill.title}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirm'),
-          ),
-        ],
-      ),
-    );
-    if (paid == true && context.mounted) {
-      final updated = bill.copyWith(
-        status: BillStatus.past,
-        confirmedPaidDate: DateTime.now(),
-      );
-      if (sharedWebId != null) {
-        await saveSharedOrError(
-          context,
-          () => provider.updateSharedBill(sharedWebId, updated),
-        );
-      } else {
-        provider.updateBill(updated);
-        SolidWriteFailures.reportIfFailed(
-          await provider.saveToPod(),
-          during: 'saving the bill',
-        );
-      }
-    }
   }
 
   Future<void> _exportPdf(BuildContext context, AppProvider provider) async {

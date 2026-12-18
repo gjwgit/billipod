@@ -10,9 +10,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:solidui/solidui.dart';
 
@@ -21,6 +20,7 @@ import 'package:billipod/models/tagged_bill.dart';
 import 'package:billipod/pages/bill_edit.dart';
 import 'package:billipod/services/app_provider.dart';
 import 'package:billipod/widgets/bill_tile.dart';
+import 'package:billipod/widgets/confirm_paid_dialog.dart';
 import 'package:billipod/widgets/duplicate_count_dialog.dart';
 import 'package:billipod/widgets/shared_read_only_tile.dart';
 
@@ -103,6 +103,7 @@ mixin BillScreenMixin<T extends StatefulWidget> on State<T> {
     TaggedBill t,
     AppProvider provider,
   ) async {
+    Bill? saved;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -120,6 +121,7 @@ mixin BillScreenMixin<T extends StatefulWidget> on State<T> {
               '$error',
             );
           }
+          saved = updated;
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -134,6 +136,15 @@ mixin BillScreenMixin<T extends StatefulWidget> on State<T> {
         },
       ),
     );
+    if (saved != null && context.mounted) {
+      await offerFollowOn(
+        context,
+        t.bill,
+        saved!,
+        provider,
+        sharedWebId: t.ownerWebId,
+      );
+    }
   }
 
   // ── Own-bill helpers ───────────────────────────────────────────────────────
@@ -143,6 +154,7 @@ mixin BillScreenMixin<T extends StatefulWidget> on State<T> {
     Bill bill,
     AppProvider provider,
   ) async {
+    Bill? saved;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -154,8 +166,81 @@ mixin BillScreenMixin<T extends StatefulWidget> on State<T> {
           // it stays open with the work intact, and it does the reporting.
           final error = await provider.saveToPod();
           if (error != null) throw Exception(error);
+          saved = updated;
         },
       ),
+    );
+    if (saved != null && context.mounted) {
+      await offerFollowOn(context, bill, saved!, provider);
+    }
+  }
+
+  /// Confirm payment of [bill] and move it to Past, then offer to create its
+  /// follow-on bill if there is none.
+
+  Future<void> markPaid(
+    BuildContext context,
+    Bill bill,
+    AppProvider provider, {
+    String? sharedWebId,
+  }) async {
+    final paid = await showDialog<bool>(
+      context: context,
+      builder: (_) => ConfirmPaidDialog(bill: bill),
+    );
+    if (paid != true || !context.mounted) return;
+    final updated = bill.copyWith(
+      status: BillStatus.past,
+      confirmedPaidDate: DateTime.now(),
+    );
+    if (sharedWebId != null) {
+      final ok = await saveSharedOrError(
+        context,
+        () => provider.updateSharedBill(sharedWebId, updated),
+      );
+      if (!ok) return;
+    } else {
+      provider.updateBill(updated);
+      final error = await provider.saveToPod();
+      SolidWriteFailures.reportIfFailed(error, during: 'saving the bill');
+      if (error != null) return;
+    }
+    if (!context.mounted) return;
+    await offerFollowOn(
+      context,
+      bill,
+      updated,
+      provider,
+      sharedWebId: sharedWebId,
+    );
+  }
+
+  /// When [before] has become [after] by moving to Past, check for a
+  /// duplicate due in the next frequency cycle and, if there is none, offer
+  /// to create it. One-off bills have no next cycle, so are never offered.
+
+  Future<void> offerFollowOn(
+    BuildContext context,
+    Bill before,
+    Bill after,
+    AppProvider provider, {
+    String? sharedWebId,
+  }) async {
+    if (before.status == BillStatus.past ||
+        after.status != BillStatus.past ||
+        after.frequency == BillFrequency.oneOff) {
+      return;
+    }
+    final exists = sharedWebId == null
+        ? provider.hasFollowOn(after)
+        : provider.hasFollowOnInSource(sharedWebId, after);
+    if (exists) return;
+    await duplicateBill(
+      context,
+      after,
+      provider,
+      sharedWebId: sharedWebId,
+      offer: true,
     );
   }
 
@@ -206,10 +291,11 @@ mixin BillScreenMixin<T extends StatefulWidget> on State<T> {
     Bill bill,
     AppProvider provider, {
     String? sharedWebId,
+    bool offer = false,
   }) async {
     final count = await showDialog<int>(
       context: context,
-      builder: (ctx) => DuplicateCountDialog(bill: bill),
+      builder: (ctx) => DuplicateCountDialog(bill: bill, offer: offer),
     );
     if (count == null || count < 1 || !context.mounted) return;
 

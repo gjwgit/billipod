@@ -23,6 +23,7 @@ Williams](https://togaware.com/Graham.Williams.html).
 
 ## 1.2 Migrate to using copier for template management
 
++ Offer to create the next bill when one moves to Past [1.2.1 20261219 gjw]
 + Initial migration to copier [1.2.0 20261030 gjw]
 
 ## 1.1 Review and Fine Tune

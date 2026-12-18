@@ -11,9 +11,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A read-only date display that opens a picker on tap, with a clear button
 /// when a date is set.

@@ -8,15 +8,23 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:gap/gap.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:billipod/models/bill.dart';
 
 class DuplicateCountDialog extends StatefulWidget {
   final Bill bill;
-  const DuplicateCountDialog({super.key, required this.bill});
+
+  /// True when offered unprompted, after the bill moved to Past with no
+  /// follow-on bill, rather than asked for from the Duplicate button.
+  final bool offer;
+
+  const DuplicateCountDialog({
+    super.key,
+    required this.bill,
+    this.offer = false,
+  });
 
   @override
   State<DuplicateCountDialog> createState() => _DuplicateCountDialogState();
@@ -32,11 +40,19 @@ class _DuplicateCountDialogState extends State<DuplicateCountDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Duplicate bill'),
+      title: Text(widget.offer ? 'Create the next bill?' : 'Duplicate bill'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (widget.offer) ...[
+            Text(
+              'There is no bill for the next $_frequencyLabel of '
+              '"${widget.bill.title}". Create it now?',
+              style: const TextStyle(fontSize: 14),
+            ),
+            const Gap(12),
+          ],
           Text(
             'How many copies of "${widget.bill.title}"?',
             style: const TextStyle(fontSize: 14),
@@ -80,7 +96,7 @@ class _DuplicateCountDialogState extends State<DuplicateCountDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(widget.offer ? 'Not now' : 'Cancel'),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _count),

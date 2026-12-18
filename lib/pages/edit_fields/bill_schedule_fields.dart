@@ -12,10 +12,9 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:gap/gap.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:billipod/constants/app.dart';
 import 'package:billipod/pages/bill_date_row.dart';
