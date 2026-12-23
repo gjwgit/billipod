@@ -36,6 +36,14 @@ class AppProvider extends ChangeNotifier with SharedSources {
 
   bool _onPod = false;
 
+  // 20261224 gjw Whether the bills in memory were read from the Pod. Until
+  // they are, nothing is written to the Pod: after a failed read the list in
+  // memory may be empty or part of it, and saving it would replace the
+  // bills on the Pod. Cleared whenever [setOnPod] settles where the bills
+  // live, which may be a different Pod, and set by a [load] that read it.
+
+  bool _podRead = false;
+
   /// True when bills are read from and written to the Pod, false while they
   /// are kept on this device ([LocalStore]).
 
@@ -43,6 +51,7 @@ class AppProvider extends ChangeNotifier with SharedSources {
 
   void setOnPod(bool onPod) {
     _onPod = onPod;
+    _podRead = false;
     notifyListeners();
   }
 
@@ -190,6 +199,7 @@ class AppProvider extends ChangeNotifier with SharedSources {
       _error = 'Could not load bills from Pod.';
     } else {
       _bills = loaded;
+      if (_onPod) _podRead = true;
 
       // 20261223 gjw Only a Pod that answered takes the device bills. A
       // failed read (null) leaves them on the device for the next load,
@@ -264,6 +274,14 @@ class AppProvider extends ChangeNotifier with SharedSources {
       await LocalStore.save(_bills);
 
       return null;
+    }
+    if (!_podRead) {
+      const err =
+          'The bills have not been read from your Pod yet. '
+          'Refresh from the Pod, then try again.';
+      _error = err;
+      notifyListeners();
+      return err;
     }
     final err = await PodService.saveBills(billsFileName, _bills);
     if (err != null) {
