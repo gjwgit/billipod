@@ -22,6 +22,7 @@ import 'package:billipod/screens/scheduled_screen.dart';
 import 'package:billipod/screens/share_screen.dart';
 import 'package:billipod/services/app_provider.dart'
     show AppProvider, StartupPhase;
+import 'package:billipod/services/pod_login_record.dart';
 import 'package:billipod/widgets/pod_refresh_action.dart';
 
 class AppScaffold extends StatefulWidget {
@@ -40,13 +41,29 @@ class _AppScaffoldState extends State<AppScaffold> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _initKeys());
   }
 
+  // 20261223 gjw Runs again each time the app is pushed over the login page,
+  // so a login (or logout) from within the app lands here too. Logged out,
+  // or with the security key declined, the bills live on this device; with a
+  // key in hand they live on the Pod, and load() merges the device bills in.
+
   Future<void> _initKeys() async {
     final provider = context.read<AppProvider>();
     provider.setStartupPhase(StartupPhase.unlocking);
     try {
-      final webId = await getWebId();
-      if (webId == null || webId.isEmpty) return;
+      var loggedIn = false;
+      try {
+        loggedIn = await isUserLoggedIn();
+      } on Object catch (e) {
+        debugPrint('[AppScaffold] login state unknown, using device: $e');
+      }
+
+      // 20261223 gjw From now on, start-up shows the login page whenever the
+      // saved session cannot be restored. Recorded before the security key
+      // is asked for: a login whose key was declined is a login all the same.
+
+      if (loggedIn) await PodLoginRecord.note();
       if (!mounted) return;
+
       // 20261002 gjw Cancel on the security key prompt is not an error, and
       // must not be treated as success.
       //
@@ -57,16 +74,18 @@ class _AppScaffoldState extends State<AppScaffold> {
       // to decrypt it — "You must first set the security key!", once per
       // file.
       //
-      // Returning here leaves the user in the app with the prompt dismissed,
-      // which is what Cancel should mean. The key can still be entered from
-      // the status bar.
+      // 20261223 gjw Cancel leaves the user in the app with the prompt
+      // dismissed, which is what Cancel should mean, and the bills are then
+      // loaded from this device instead of the Pod. The key can still be
+      // entered from the status bar, which moves them to the Pod.
 
-      final hasKey = await getKeyFromUserIfRequired(context, widget);
+      final hasKey =
+          loggedIn && await getKeyFromUserIfRequired(context, widget);
       if (!mounted) return;
       setState(() => _isKeySaved = hasKey);
-      if (!hasKey) return;
+      provider.setOnPod(hasKey);
       provider.setStartupPhase(StartupPhase.loading);
-      await provider.loadFromPod();
+      await provider.load();
     } on Exception catch (e) {
       debugPrint('[AppScaffold] key/load error: $e');
     } finally {
@@ -76,7 +95,7 @@ class _AppScaffoldState extends State<AppScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    context.watch<AppProvider>();
+    final onPod = context.watch<AppProvider>().onPod;
     return SolidScaffold(
       showLogout: false,
       showLogin: false,
@@ -94,11 +113,14 @@ class _AppScaffoldState extends State<AppScaffold> {
           changelogUrl:
               'https://github.com/gjwgit/billipod/blob/dev/CHANGELOG.md',
         ),
+        // 20261223 gjw Refresh from the Pod only while the bills are on it.
+
         actions: [
-          buildPodRefreshAction(
-            context: context,
-            onRefresh: context.read<AppProvider>().refreshFromPod,
-          ),
+          if (onPod)
+            buildPodRefreshAction(
+              context: context,
+              onRefresh: context.read<AppProvider>().refreshFromPod,
+            ),
         ],
       ),
       menu: [
@@ -156,8 +178,17 @@ class _AppScaffoldState extends State<AppScaffold> {
           onKeyStatusChanged: (hasKey) {
             final was = _isKeySaved;
             setState(() => _isKeySaved = hasKey);
+
+            // 20261223 gjw A key entered later, after it was declined at
+            // startup, moves the bills from the device to the Pod. A key
+            // can outlive a logout, so the login is checked as well.
+
             if (hasKey && !was) {
-              context.read<AppProvider>().loadFromPod();
+              final provider = context.read<AppProvider>();
+              isUserLoggedIn().then((loggedIn) {
+                if (loggedIn) provider.setOnPod(true);
+                provider.load();
+              });
             }
           },
         ),

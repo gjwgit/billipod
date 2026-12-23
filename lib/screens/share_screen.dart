@@ -13,11 +13,14 @@ library;
 
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:solidpod/solidpod.dart';
 import 'package:solidui/solidui.dart';
 
 import 'package:billipod/constants/app.dart';
 import 'package:billipod/screens/shared_bills_view_screen.dart';
+import 'package:billipod/services/app_provider.dart';
+import 'package:billipod/widgets/needs_pod.dart';
 
 /// A two-tab screen:
 ///
@@ -33,6 +36,12 @@ class ShareScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 20261223 gjw Sharing is between Pods. Off the Pod, the permission and
+    // shared resource calls would fail with no login, so say what is needed
+    // instead.
+
+    if (!context.watch<AppProvider>().onPod) return const NeedsPod();
+
     return const DefaultTabController(
       length: 2,
       child: Column(

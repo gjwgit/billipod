@@ -21,6 +21,10 @@ then please show some ❤️ and tap on the star at
 This app is implemented by [Graham
 Williams](https://togaware.com/Graham.Williams.html).
 
+## 1.3 Use Without a Pod
+
++ Use without a Pod, bills move to the Pod on first login [1.3.0 20261223 gjw]
+
 ## 1.2 Migrate to using copier for template management
 
 + Upgrade packages to material_ui, solidui 2.1, solidpod 2.1 [1.2.2 20261219 gjw]

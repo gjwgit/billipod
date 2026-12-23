@@ -36,8 +36,10 @@ const String appTitle = 'BilliPod - Manage Your Bills';
 /// info button). Supports basic Markdown.
 
 const String aboutText = ''' BilliPod helps you track your bills — expected,
-scheduled, and paid — with everything stored encrypted in your personal Solid
-Pod, so your data stays private, secure, and under your control.
+scheduled, and paid. Log in to your personal Solid Pod and everything is
+stored there encrypted, so your data stays private, secure, and under your
+control. Without a Pod your bills are kept on this device, and move to your
+Pod when you first log in.
 
 A common workflow is to create new bills as **Expected** bills. Once a
 notification of the bill is recieved, often by email, tap the **Duplicate**
@@ -52,6 +54,7 @@ button (if it is a regular bill) and then move it to **Scheduled**.  The
 - Recurring and one-off bills
 - PDF view of your bills for any date range
 - Export and import all bills as JSON
+- Use without a Pod, with your bills kept on this device
 - Share bills with other Pod owners
 - Security key management for encrypted data
 - Theme switching (light / dark / system)

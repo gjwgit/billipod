@@ -66,6 +66,11 @@ class PodService {
 
   /// Load bills from [fileName] on the pod.
   /// Returns null on failure, empty list if file not yet created.
+  ///
+  /// 20261223 gjw The two are told apart so that bills kept on the device are
+  /// merged into a Pod that merely has no bills yet, but never written over a
+  /// Pod that could not be read.
+
   static Future<List<Bill>?> loadBills(String fileName) async {
     try {
       final ttl = await readPod(fileName);
@@ -74,6 +79,8 @@ class PodService {
       if (json == null || json.isEmpty) return [];
       final list = jsonDecode(json) as List;
       return list.map((j) => Bill.fromJson(j as Map<String, dynamic>)).toList();
+    } on ResourceNotExistException {
+      return [];
     } catch (e) {
       debugPrint('[PodService] loadBills error ($fileName): $e');
       return null;

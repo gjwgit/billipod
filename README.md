@@ -47,7 +47,7 @@ many more apps using the Solid ecosystem.
 
 The latest version of the app can be run online at
 [billipod.solidcommunity.au](https://billipod.solidcommunity.au) with no
-installation required though requiring a Solid login, or downloaded
+installation required (a Solid login is optional), or downloaded
 and installed for your platform from the [Solid Community
 AU](https://solidcommunity.au) repository:
 
@@ -193,7 +193,8 @@ A help icon (?) next to the search shows these tips on long-press.
 
 ## Sharing bills with others
 
-Use the **Share** screen to:
+Sharing is between Pods, so it needs a Pod login. Without one the
+**Share** screen says so. With one, use the **Share** screen to:
 
 + **Manage Access** — grant or revoke access to your `bills.ttl` for
   another Solid WebID. You choose read-only or read/write.
@@ -260,9 +261,20 @@ BilliPod works.
 ## Data and privacy
 
 All bills are stored in your Solid Pod as a Turtle file (`bills.ttl`) in
-the `billipod/` directory. You authenticate to your Pod when you start
-the app, and your security key (used to read/write the encrypted data)
-is managed through the standard SolidPod flow shown in the status bar.
+the `billipod/` directory. You authenticate to your Pod from the login
+page or the status bar, and your security key (used to read/write the
+encrypted data) is managed through the standard SolidPod flow shown in
+the status bar.
+
+BilliPod can also be used without a Pod. On a device that has never
+logged in to a Pod from BilliPod the app starts straight away, and
+until you log in (or if you decline the security key) your bills are
+kept on this device only, unencrypted in the app's private storage.
+The first time you log in with your security key those bills are
+merged into your Pod (a bill already on the Pod keeps the Pod's copy)
+and removed from the device. Once a Pod has been used, the app starts
+at the login page whenever the saved login has expired; its close
+button still goes into the app with the bills on the device.
 
 If you log into a fresh Pod, BilliPod creates the directory and an
 empty bill file on first save. Nothing about your bills ever leaves
