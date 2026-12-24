@@ -23,6 +23,7 @@ Williams](https://togaware.com/Graham.Williams.html).
 
 ## 1.3 Use Without a Pod
 
++ Pod login record now kept by solidui 2.3 [1.3.3 20261224 gjw]
 + Say Unlocking your Pod at start up only with a Pod login [1.3.2 20261224 gjw]
 + Never save over Pod data that could not be read [1.3.1 20261224 gjw]
 + Use without a Pod, bills move to the Pod on first login [1.3.0 20261223 gjw]
