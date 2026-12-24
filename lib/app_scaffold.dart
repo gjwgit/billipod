@@ -48,7 +48,10 @@ class _AppScaffoldState extends State<AppScaffold> {
 
   Future<void> _initKeys() async {
     final provider = context.read<AppProvider>();
-    provider.setStartupPhase(StartupPhase.unlocking);
+    // 20261224 gjw Not yet known whether there is a Pod to unlock, so the
+    // overlay first says only that the data is loading. See below.
+
+    provider.setStartupPhase(StartupPhase.loading);
     try {
       var loggedIn = false;
       try {
@@ -62,6 +65,12 @@ class _AppScaffoldState extends State<AppScaffold> {
       // is asked for: a login whose key was declined is a login all the same.
 
       if (loggedIn) await PodLoginRecord.note();
+
+      // 20261224 gjw Only with a Pod login is there a Pod to unlock. Without
+      // one the data comes from this device, and the overlay keeps saying
+      // that it is loading.
+
+      if (loggedIn) provider.setStartupPhase(StartupPhase.unlocking);
       if (!mounted) return;
 
       // 20261002 gjw Cancel on the security key prompt is not an error, and
