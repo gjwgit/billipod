@@ -12,8 +12,7 @@ repository. The choice is yours:
 + **Web**
   [solidcommunity](https://billipod.solidcommunity.au/);
 + **Android**
-  [apk](https://solidcommunity.au/installers/billipod.apk) or
-  [aab](https://solidcommunity.au/installers/billipod.aab);
+  [apk](https://solidcommunity.au/installers/billipod.apk);
 + **iOS**
   Apple App Store - coming soon;
 + **Linux**

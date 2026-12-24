@@ -55,7 +55,6 @@ AU](https://solidcommunity.au) repository:
 + **Web**
   [solidcommunity](https://billipod.solidcommunity.au/);
 + **Android**
-  [aab](https://solidcommunity.au/installers/billipod.aab) or
   [apk](https://solidcommunity.au/installers/billipod.apk);
 + **GNU/Linux**
   [deb](https://solidcommunity.au/installers/billipod_amd64.deb) or
